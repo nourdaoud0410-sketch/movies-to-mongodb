@@ -1,19 +1,21 @@
 import { type Request, type Response } from "express";
-import { findAllGenres, findMovieById, searchMovies, insertMovie, replaceMovie, removeMovie } from "../services/movie.service.js";
-import { parseId, validateMovieInput } from "../utils/validation.js";
+import { findAllGenres,findMovieById,insertMovie,searchMovies} from "../services/movie.service.js";
+import {  validateMovieInput } from "../utils/validation.js";
+import mongoose from "mongoose";
 
 const SORT_VALUES = ["rating", "year", "title"];
 
 // GET /api/genres
-export const getGenres = (req: Request, res: Response) => {
+export const getGenres = async (req: Request, res: Response) => {
+  const genres = await findAllGenres();
   res.status(200).json({
     message: "Genres fetched.",
-    data: findAllGenres(),
+    data: genres,
   });
 };
 
 // GET /api/movies?q=harbor&genre=Drama&sort=rating&page=1&pageSize=10
-export const getMovies = (req: Request, res: Response) => {
+export const getMovies =async (req: Request, res: Response) => {
   const q = typeof req.query.q === "string" ? req.query.q : "";
   const genre = typeof req.query.genre === "string" ? req.query.genre : "";
   const sort = typeof req.query.sort === "string" ? req.query.sort : "";
@@ -32,21 +34,21 @@ export const getMovies = (req: Request, res: Response) => {
     res.status(400).json({ message: "sort must be one of: rating, year, title." });
     return;
   }
-
+  const movies=await searchMovies({q, genre, sort, page, pageSize});
   res.status(200).json({
     message: "Movies fetched.",
-    data: searchMovies({ q, genre, sort, page, pageSize }),
+    data: movies,
   });
 };
 
 // GET /api/movies/:id
-export const getMovieById = (req: Request, res: Response) => {
-  const id = parseId(req.params.id);
-  if (id === null) {
+export const getMovieById = async(req: Request, res: Response) => {
+  const id = (req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
     res.status(400).json({ message: "Invalid movie id." });
     return;
   }
-  const movie = findMovieById(id);
+  const movie = await findMovieById(id);
   if (!movie) {
     res.status(404).json({ message: "Movie not found." });
     return;
@@ -55,17 +57,19 @@ export const getMovieById = (req: Request, res: Response) => {
 };
 
 // POST /api/movies   (admin)
-export const createMovie = (req: Request, res: Response) => {
+export const createMovie = async(req: Request, res: Response) => {
   const error = validateMovieInput(req.body);
   if (error) {
     res.status(400).json({ message: error });
     return;
   }
-  res.status(201).json({ message: "Movie created.", data: insertMovie(req.body) });
+  const movie = await insertMovie(req.body);
+
+  res.status(201).json({ message: "Movie created.", data: movie });
 };
 
 // PUT /api/movies/:id   (admin)
-export const updateMovie = (req: Request, res: Response) => {
+/*export const updateMovie = (req: Request, res: Response) => {
   const id = parseId(req.params.id);
   if (id === null) {
     res.status(400).json({ message: "Invalid movie id." });
@@ -97,3 +101,4 @@ export const deleteMovie = (req: Request, res: Response) => {
   }
   res.status(200).json({ message: "Movie deleted.", data: deletedMovie });
 };
+*/

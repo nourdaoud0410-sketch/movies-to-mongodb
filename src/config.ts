@@ -11,5 +11,4 @@ export const PORT: number = Number(process.env.PORT ?? 8080);
 
 // Compte administrateur créé au démarrage (voir src/models/users.models.ts).
 // Ce sont ces identifiants qu'il faut saisir en haut de la page /dev/checklist du frontend.
-export const ADMIN_EMAIL: string = process.env.ADMIN_EMAIL ?? "admin@miniflix.dev";
-export const ADMIN_PASSWORD: string = process.env.ADMIN_PASSWORD ?? "Admin12345";
+export const MONGO_URI : string = process.env.MONGO_URI ?? "mongodb://localhost:27017/miniflix";
